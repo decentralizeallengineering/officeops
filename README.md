@@ -104,3 +104,10 @@ file, and a scanned page made from a generated PNG. CI runs on Ubuntu and Window
 Python 3.12.
 
 License: Apache-2.0.
+
+## Related
+
+- [xlsxops](https://github.com/decentralizeallengineering/xlsxops): Excel operations in the same style
+- [docxops](https://github.com/decentralizeallengineering/docxops): Word operations in the same style
+- [officecheck](https://github.com/decentralizeallengineering/officecheck): grade the files an agent wrote against a JSON spec
+- [all tools](https://github.com/decentralizeallengineering): the index of this account
