@@ -1,5 +1,9 @@
 # pdfops
 
+```
+pip install git+https://github.com/decentralizeallengineering/pdfops
+```
+
 Reliable PDF operations for LLM agents. Each operation is a plain Python function that
 **never raises for user errors** and returns a JSON-serializable report:
 
