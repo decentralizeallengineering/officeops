@@ -1,10 +1,12 @@
-![A Word report with a table of contents and a workbook with formulas and a chart, both made by tool calls](docs/result.png)
+![officeops](docs/banner.webp)
 
 # officeops
 
 **Excel, Word and PDF for the tool calls of language models.** Plain Python functions with a JSON schema, checked input and safe saves. No office program, no network.
 
-[![tests](https://github.com/decentralizeallengineering/officeops/actions/workflows/folders.yml/badge.svg)](https://github.com/decentralizeallengineering/officeops/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/officeops?color=1C2A4C)](https://github.com/decentralizeallengineering/officeops/releases) [![python](https://img.shields.io/badge/python-3.12%2B-1C2A4C)](https://github.com/decentralizeallengineering/officeops#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-1C2A4C)](LICENSE)
+[![tests](https://img.shields.io/github/actions/workflow/status/decentralizeallengineering/officeops/folders.yml?label=tests&labelColor=000000)](https://github.com/decentralizeallengineering/officeops/actions) [![release](https://img.shields.io/github/v/release/decentralizeallengineering/officeops?color=f0dfae&labelColor=000000)](https://github.com/decentralizeallengineering/officeops/releases) [![python](https://img.shields.io/badge/python-3.12%2B-f0dfae?labelColor=000000)](https://github.com/decentralizeallengineering/officeops#readme) [![license](https://img.shields.io/badge/license-Apache--2.0-f0dfae?labelColor=000000)](LICENSE)
+
+![A Word report with a table of contents and a workbook with formulas and a chart, both made by tool calls](docs/result.png)
 
 | folder | what it does |
 |---|---|
