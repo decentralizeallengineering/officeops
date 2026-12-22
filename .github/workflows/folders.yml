@@ -1,0 +1,29 @@
+name: folders
+on: [push, pull_request]
+jobs:
+  test:
+    name: ${{ matrix.dir }} (${{ matrix.python }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {dir: xlsxops, os: ubuntu-latest, python: "3.12", install: "python -m pip install -e .[test]", test: "python -m pytest -q"}
+          - {dir: xlsxops, os: ubuntu-latest, python: "3.13", install: "python -m pip install -e .[test]", test: "python -m pytest -q"}
+          - {dir: xlsxops, os: windows-latest, python: "3.12", install: "python -m pip install -e .[test]", test: "python -m pytest -q"}
+          - {dir: xlsxops, os: windows-latest, python: "3.13", install: "python -m pip install -e .[test]", test: "python -m pytest -q"}
+          - {dir: docxops, os: ubuntu-latest, python: "3.12", install: "python -m pip install -e .[test]", test: "python -m pytest -q"}
+          - {dir: docxops, os: windows-latest, python: "3.12", install: "python -m pip install -e .[test]", test: "python -m pytest -q"}
+          - {dir: pdfops, os: ubuntu-latest, python: "3.12", install: "python -m pip install -e .[test]", test: "python -m pytest -q"}
+          - {dir: pdfops, os: windows-latest, python: "3.12", install: "python -m pip install -e .[test]", test: "python -m pytest -q"}
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ matrix.dir }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: ${{ matrix.install }}
+      - run: ${{ matrix.test }}

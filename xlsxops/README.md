@@ -4,7 +4,7 @@ xlsxops gives LLM agents Excel (.xlsx) operations as JSON-schema tools that chec
 
 ## Install
 
-    pip install git+https://github.com/decentralizeallengineering/xlsxops
+    pip install "git+https://github.com/decentralizeallengineering/officeops#subdirectory=xlsxops"
 
 ## Example
 
@@ -157,7 +157,7 @@ unsupported functions.
 
 ## Related
 
-- [docxops](https://github.com/decentralizeallengineering/docxops): the same report and schema style for Word files
-- [pdfops](https://github.com/decentralizeallengineering/pdfops): the same for PDF
-- [officecheck](https://github.com/decentralizeallengineering/officecheck): grade the files an agent wrote against a JSON spec
+- [docxops](https://github.com/decentralizeallengineering/officeops/tree/main/docxops): the same report and schema style for Word files
+- [pdfops](https://github.com/decentralizeallengineering/officeops/tree/main/pdfops): the same for PDF
+- [officecheck](https://github.com/decentralizeallengineering/agent-evals/tree/main/officecheck): grade the files an agent wrote against a JSON spec
 - [all tools](https://github.com/decentralizeallengineering): the index of this account

@@ -4,7 +4,7 @@ docxops gives LLM agents Word (.docx) operations as JSON-schema tools, including
 
 ## Install
 
-    pip install git+https://github.com/decentralizeallengineering/docxops
+    pip install "git+https://github.com/decentralizeallengineering/officeops#subdirectory=docxops"
 
 ## Example
 
@@ -149,7 +149,7 @@ The tests create their own fixtures with python-docx. Licensed under Apache-2.0 
 
 ## Related
 
-- [xlsxops](https://github.com/decentralizeallengineering/xlsxops): the same report and schema style for Excel files
-- [pdfops](https://github.com/decentralizeallengineering/pdfops): the same for PDF
-- [officecheck](https://github.com/decentralizeallengineering/officecheck): grade the files an agent wrote against a JSON spec
+- [xlsxops](https://github.com/decentralizeallengineering/officeops/tree/main/xlsxops): the same report and schema style for Excel files
+- [pdfops](https://github.com/decentralizeallengineering/officeops/tree/main/pdfops): the same for PDF
+- [officecheck](https://github.com/decentralizeallengineering/agent-evals/tree/main/officecheck): grade the files an agent wrote against a JSON spec
 - [all tools](https://github.com/decentralizeallengineering): the index of this account
