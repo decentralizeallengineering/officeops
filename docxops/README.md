@@ -8,9 +8,6 @@ docxops gives LLM agents Word (.docx) operations as JSON-schema tools, including
 
 ## Example
 
-```console
-```
-
 ```python
 import docx, docxops
 
