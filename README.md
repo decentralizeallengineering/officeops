@@ -22,6 +22,8 @@ pip install "git+https://github.com/decentralizeallengineering/officeops#subdire
 pip install "git+https://github.com/decentralizeallengineering/officeops#subdirectory=pdfops"
 ```
 
+Only one writer per file until this is repaired: programs that change the same file at the same time lose each other's edits, and every one of them is told `ok`.
+
 ## Example
 
 The workbook in the picture, from a CSV file:
