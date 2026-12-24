@@ -4,6 +4,8 @@ xlsxops gives LLM agents Excel (.xlsx) operations as JSON-schema tools that chec
 
 ## Install
 
+Ubuntu and Debian refuse `pip install` outside a virtual environment. There, first run `sudo apt install git python3-venv && python3 -m venv .venv && . .venv/bin/activate`.
+
     pip install "git+https://github.com/decentralizeallengineering/officeops#subdirectory=xlsxops"
 
 ## Example

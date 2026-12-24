@@ -4,6 +4,8 @@ docxops gives LLM agents Word (.docx) operations as JSON-schema tools, including
 
 ## Install
 
+Ubuntu and Debian refuse `pip install` outside a virtual environment. There, first run `sudo apt install git python3-venv && python3 -m venv .venv && . .venv/bin/activate`.
+
     pip install "git+https://github.com/decentralizeallengineering/officeops#subdirectory=docxops"
 
 ## Example
