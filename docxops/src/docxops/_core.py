@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import inspect
 import json
@@ -12,7 +13,7 @@ from typing import Any, Callable
 import jsonschema
 from docx import Document
 
-from ._files import replacing
+from ._files import locked, replacing
 
 SCHEMAS: dict[str, dict] = {}
 OPERATIONS: dict[str, Callable[..., dict]] = {}
@@ -52,6 +53,7 @@ def operation(schema: dict) -> Callable[[Callable[..., None]], Callable[..., dic
     The wrapped function receives a Ctx as its first argument and fills it in.
     Arguments are validated against the schema (None values are treated as
     omitted). Any exception becomes an ok=False report; nothing escapes.
+    An operation with an ``out`` argument writes: its target is locked while it runs.
     """
 
     def deco(fn: Callable[..., None]) -> Callable[..., dict]:
@@ -84,17 +86,19 @@ def operation(schema: dict) -> Callable[[Callable[..., None]], Callable[..., dic
                         where = "/".join(str(p) for p in e.path) or "(root)"
                         msgs.append(f"{where}: {e.message}")
                     raise OpError("invalid arguments: " + "; ".join(msgs))
-                fn(ctx, *bound.args, **bound.kwargs)
+                writes = "out" in schema["properties"]
+                with locked(payload.get("out") or payload["path"]) if writes else contextlib.nullcontext():
+                    fn(ctx, *bound.args, **bound.kwargs)
                 return _jsonable(report(True, ctx.changed, ctx.warnings, ctx.details))
             except OpError as exc:
                 details = dict(ctx.details)
                 details["error"] = str(exc)
                 return _jsonable(report(False, False, ctx.warnings, details))
-            except PermissionError as exc:
+            except (BlockingIOError, PermissionError) as exc:
                 details = dict(ctx.details)
                 hint = " (is it open in Word?)" if os.name == "nt" else ""
                 details["error"] = f"{exc}{hint}"
-                details["error_type"] = "permission_denied"
+                details["error_type"] = "file_locked" if isinstance(exc, BlockingIOError) else "permission_denied"
                 return _jsonable(report(False, False, ctx.warnings, details))
             except Exception as exc:  # never raise to the agent
                 details = dict(ctx.details)

@@ -21,7 +21,7 @@ _MAX_WRITE = 100_000
     "properties": {"path": S_PATH, "sheet": S_SHEET,
                    "sample_rows": {"type": "integer", "minimum": 0, "maximum": 50},
                    "header_row": S_HDR},
-})
+}, writes=lambda params: False)
 def read_summary(path, sheet=None, sample_rows=5, header_row=None):
     """Sheets, used ranges, headers, row counts, sample rows and formula counts."""
     book = Book(path, for_write=False)
@@ -421,7 +421,7 @@ def _numeric_share(reader, ws, info, c):
     "type": "object", "required": ["path"],
     "properties": {"path": S_PATH, "write_cache": {"type": "boolean"},
                    "limit": {"type": "integer", "minimum": 1, "maximum": 5000}, "force": S_FORCE},
-})
+}, writes=lambda params: params.get("write_cache"))
 def verify_formulas(path, write_cache=False, limit=200, force=False):
     """Evaluate every formula; report errors (#REF!, #VALUE!...), circular refs, unsupported.
 

@@ -15,7 +15,7 @@ Reliable PDF operations for LLM agents. Each operation is a plain Python functio
   holds a message and `details.error_type` holds a stable code (`not_found`, `not_pdf`,
   `encrypted`, `bad_pages`, `output_exists`, `invalid_input`, `no_form`, `nothing_filled`,
   `no_tables`, `not_found_in_document`, `too_long`, `all_blank`, `corrupt_pdf`,
-  `unsupported`, `permission_denied`, `internal_error`).
+  `unsupported`, `file_locked`, `permission_denied`, `internal_error`).
 - `changed`: whether a file was written.
 - `warnings`: things the agent should tell the user, such as scanned pages or unknown form
   fields. Warnings logged by pypdf are captured here as well (up to 20).
@@ -73,6 +73,8 @@ and starts no subprocesses (a test enforces this). Tested with pypdf 6.17, pdfpl
   input, needs `overwrite: true`. Files are written atomically through a temp file and
   `os.replace`, and inputs are read fully into memory first, so in-place edits are safe. A
   save keeps the output's mode, owner and symbolic link, and refuses a write-protected file.
+  One writer at a time: a second one waits up to 30 seconds, then gets `file_locked`.
+  Programs other than these tools do not see that lock.
 - **Encryption.** `info` reports an encrypted file cleanly (`encrypted`, `opened`,
   `open_error`) and does not fail. Other operations fail with `error_type: "encrypted"`
   unless the right `password` is given. Files with an empty user password open

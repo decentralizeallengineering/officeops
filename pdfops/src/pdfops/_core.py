@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import inspect
 import io
@@ -15,7 +16,7 @@ import jsonschema
 import pypdf
 from pypdf.errors import DependencyError, FileNotDecryptedError, PdfReadError
 
-from ._files import replacing
+from ._files import locked, replacing
 
 SCHEMAS: dict[str, dict] = {}
 OPERATIONS: dict[str, Callable[..., dict]] = {}
@@ -80,6 +81,7 @@ def operation(schema: dict) -> Callable[[Callable[..., None]], Callable[..., dic
     The wrapped function receives a ``Result`` as its first argument and fills it.
     The public function validates arguments against ``schema`` and always returns
     a JSON-serializable ``{"ok", "changed", "warnings", "details"}`` report.
+    The file named by ``output`` is locked while it runs.
     """
     compact = json.dumps(schema, separators=(",", ":"))
     if len(compact) > SCHEMA_MAX_CHARS:
@@ -112,7 +114,9 @@ def operation(schema: dict) -> Callable[[Callable[..., None]], Callable[..., dic
                     where = ".".join(str(p) for p in e.path) or "arguments"
                     raise UserError(f"{where}: {e.message}")
                 bound.apply_defaults()
-                func(res, **bound.arguments)
+                output = supplied.get("output")
+                with locked(Path(output).expanduser()) if output else contextlib.nullcontext():
+                    func(res, **bound.arguments)
             except UserError as exc:
                 ok = False
                 res.details = {"error": str(exc), "error_type": exc.code, **exc.extra}
@@ -129,6 +133,9 @@ def operation(schema: dict) -> Callable[[Callable[..., None]], Callable[..., dic
             except MemoryError:
                 ok = False
                 res.details = {"error": "out of memory", "error_type": "resource"}
+            except BlockingIOError as exc:
+                ok = False
+                res.details = {"error": str(exc), "error_type": "file_locked"}
             except PermissionError as exc:
                 ok = False
                 res.details = {"error": str(exc), "error_type": "permission_denied"}

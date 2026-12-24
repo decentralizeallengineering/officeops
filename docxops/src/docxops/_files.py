@@ -1,10 +1,63 @@
 # SPDX-License-Identifier: Apache-2.0
-"""A save that keeps what the file was. The same module in xlsxops, docxops and pdfops."""
+"""One writer per file, and a save that keeps what the file was. The same module in xlsxops, docxops and pdfops."""
 import contextlib
 import errno
 import os
 import shutil
+import time
 import uuid
+
+try:
+    import fcntl
+except ImportError:
+    import msvcrt
+
+WAIT = 30  # seconds a writer waits for the one before it
+
+
+@contextlib.contextmanager
+def locked(path):
+    """Hold path from before it is read until after it is saved. The system frees the lock of a killed writer."""
+    folder, name = os.path.split(os.path.realpath(path))
+    if not os.access(folder, os.W_OK):  # nothing can be saved here either; the save says why
+        yield
+        return
+    lock = os.path.join(folder, f".{name}.lock")
+    fd = _take(lock)
+    try:
+        yield
+    finally:
+        if os.name == "nt":  # an open file cannot be removed there
+            os.close(fd)
+        with contextlib.suppress(OSError):
+            os.unlink(lock)
+        if os.name != "nt":
+            os.close(fd)
+
+
+def _take(lock):
+    end = time.monotonic() + WAIT
+    while True:
+        fd = None
+        try:
+            fd = os.open(lock, os.O_RDWR | os.O_CREAT, 0o666)
+            if os.name == "nt":
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                return fd
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if os.path.samestat(os.fstat(fd), os.stat(lock)):  # not the one the last writer has just removed
+                return fd
+        except (BlockingIOError, PermissionError, FileNotFoundError):
+            pass
+        except BaseException:
+            if fd is not None:
+                os.close(fd)
+            raise
+        if fd is not None:
+            os.close(fd)
+        if time.monotonic() > end:
+            raise BlockingIOError(errno.EAGAIN, f"another writer holds the file, waited {WAIT} s", lock)
+        time.sleep(0.02)
 
 
 @contextlib.contextmanager

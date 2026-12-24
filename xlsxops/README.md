@@ -121,6 +121,8 @@ Saves are atomic: the file is written to a temp file next to the target and swap
 or a target file locked by Excel, leaves the original untouched and is reported as an error.
 A save keeps the file's mode, owner and symbolic link. It refuses a write-protected file, and one whose
 owner it may not keep, with `permission_denied`.
+One writer at a time: a second one waits up to 30 seconds, then gets `error_type: "file_locked"`.
+Programs other than these tools do not see that lock.
 
 Deliberate limits:
 - Columns are added after the table, never inserted inside it. Inserting would require rewriting

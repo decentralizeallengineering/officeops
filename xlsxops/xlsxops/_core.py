@@ -29,7 +29,7 @@ from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.worksheet.worksheet import Worksheet
 
 from . import formula as fx
-from ._files import replacing
+from ._files import locked, replacing
 
 SCHEMAS: dict[str, dict] = {}
 OPERATIONS: dict[str, callable] = {}
@@ -88,10 +88,11 @@ def _schema_errors(validator, params):
     return msgs
 
 
-def operation(name: str, schema: dict):
+def operation(name: str, schema: dict, writes=lambda params: True):
     """Register a public operation: validate args, catch errors, shape report.
 
-    The wrapped function returns ``(changed, warnings, details)``.
+    The wrapped function returns ``(changed, warnings, details)``. When it
+    ``writes``, the target file is locked while it runs.
     """
     size = len(json.dumps(schema))
     if size > SCHEMA_LIMIT:
@@ -113,12 +114,15 @@ def operation(name: str, schema: dict):
             if problems:
                 return _fail("; ".join(problems[:5]), "invalid_arguments")
             try:
-                changed, warnings, details = fn(**params)
+                with locked(params.get("out_path") or params["path"]) if writes(params) else contextlib.nullcontext():
+                    changed, warnings, details = fn(**params)
                 return _report(True, changed, warnings, details)
             except UserError as e:
                 return _fail(str(e), e.code, e.extra)
             except FileNotFoundError as e:
                 return _fail(f"file not found: {e.filename or e}", "file_not_found")
+            except BlockingIOError as e:
+                return _fail(str(e), "file_locked")
             except PermissionError as e:
                 hint = " (is the file open in Excel?)" if os.name == "nt" else ""
                 return _fail(f"{e}{hint}", "permission_denied")

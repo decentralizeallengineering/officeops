@@ -22,7 +22,7 @@ pip install "git+https://github.com/decentralizeallengineering/officeops#subdire
 pip install "git+https://github.com/decentralizeallengineering/officeops#subdirectory=pdfops"
 ```
 
-Only one writer per file until this is repaired: programs that change the same file at the same time lose each other's edits, and every one of them is told `ok`.
+Many callers can change the same file at once: each waits its turn, at most 30 seconds, then gets the error `file_locked`. The lock binds these three tools only, not Excel, Word or your own scripts.
 
 ## Example
 

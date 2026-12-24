@@ -58,7 +58,9 @@ tools = docxops.tool_definitions()                     # [{name, description, in
 Operations that change the file write it back to `path`. Pass `out` to write a new file
 instead. Saves are atomic: the file is written to a temp file, which then replaces the
 target. A save keeps the file's mode, owner and symbolic link. It refuses a write-protected
-file, and one whose owner it may not keep, with `permission_denied`.
+file, and one whose owner it may not keep, with `permission_denied`. One writer at a time: a
+second one waits up to 30 seconds, then gets `error_type: "file_locked"`. Programs other
+than these tools do not see that lock.
 
 ## Operations
 

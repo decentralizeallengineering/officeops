@@ -1,13 +1,22 @@
-"""What a save must leave alone: the mode, owner and link of the file."""
+"""What a save must leave alone: the edits of others, and the mode, owner and link of the file."""
 import os
 import stat
+import subprocess
+import sys
 
 import pypdf
 import pytest
 
 import pdfops
+from pdfops import _files
 
 posix = pytest.mark.skipif(os.name == "nt", reason="modes, owners and links of Linux")
+WRITER = """import sys, pdfops
+n = sys.argv[2]
+print("ready", flush=True)
+sys.stdin.readline()
+r = pdfops.rotate(sys.argv[1], 90, sys.argv[1], pages=[int(n)], overwrite=True)
+sys.exit(0 if r["ok"] else str(r))"""
 
 
 @pytest.fixture
@@ -25,6 +34,36 @@ def edit(path, out=None):
 
 def edits(path):
     return {n for n, page in enumerate(pypdf.PdfReader(path).pages, 1) if page.rotation}
+
+
+def test_twenty_writers_at_once_all_get_their_edit_in(path):
+    crowd = [subprocess.Popen([sys.executable, "-c", WRITER, path, str(n)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                              env={**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}) for n in range(1, 21)]
+    for one in crowd:
+        one.stdout.readline()
+    for one in crowd:
+        one.stdin.write(b"go\n")
+        one.stdin.flush()
+    for one in crowd:
+        one.communicate()
+    assert [one.returncode for one in crowd] == [0] * 20
+    assert edits(path) == set(range(1, 21))
+    assert os.listdir(os.path.dirname(path)) == [os.path.basename(path)]
+
+
+def test_a_writer_that_waits_too_long_says_so_and_changes_nothing(path, monkeypatch):
+    monkeypatch.setattr(_files, "WAIT", 0.1)
+    with _files.locked(path):
+        r = edit(path)
+    assert r["ok"] is False and r["details"]["error_type"] == "file_locked", r
+    assert edits(path) == set()
+    assert edit(path)["ok"] and edits(path) == {1}
+
+
+def test_the_lock_file_of_a_killed_writer_stops_nobody(path):
+    folder, name = os.path.split(path)
+    open(os.path.join(folder, f".{name}.lock"), "w").close()
+    assert edit(path)["ok"] and os.listdir(folder) == [name]
 
 
 @posix
