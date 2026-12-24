@@ -30,7 +30,9 @@ import pdfops
 
 tools = [{"name": n, "description": s["description"], "input_schema": s}
          for n, s in pdfops.SCHEMAS.items()]
-report = pdfops.run("search", {"path": "report.pdf", "terms": ["invoice"]})
+pdfops.run("letter", {"output": "letter.pdf", "fields": {"body": "Invoice 17 is paid."}})
+report = pdfops.run("search", {"path": "letter.pdf", "terms": ["invoice"]})
+print(report["details"]["counts"])      # {'invoice': 1}
 ```
 
 Requirements: Python 3.12+ on Windows or Linux. Runtime dependencies are pypdf, pdfplumber,

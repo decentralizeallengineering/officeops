@@ -43,20 +43,6 @@ returns a JSON-serializable report. It never raises for user errors:
   operation, and `xlsxops.call(name, args)` dispatches a tool call.
 - Apache-2.0.
 
-```bash
-pip install .            # or: pip install -e ".[test]" && pytest
-```
-
-```python
-import xlsxops as X
-
-X.read_summary("sales.xlsx")
-X.calculated_column("sales.xlsx", sheet="Sales", header="Total", formula="=[@Qty]*[@Price]")
-X.total_row("sales.xlsx", sheet="Sales", columns=["Qty", "Total"])
-X.chart("sales.xlsx", sheet="Sales", type="bar", x="Rep", y=["Total"], title="Revenue by rep")
-X.verify_formulas("sales.xlsx")
-```
-
 ## Operations
 
 Common arguments: `path` (the workbook), `sheet` (default: the active sheet), `header_row`

@@ -26,6 +26,10 @@ pip install "git+https://github.com/decentralizeallengineering/officeops#subdire
 
 The workbook in the picture, from a CSV file:
 
+```
+printf 'Rep,Units,Price\nAda,12,9.5\nBen,7,11\nCleo,20,8.25\nDan,5,14\nEve,9,10\nFay,3,20\n' > sales.csv
+```
+
 ```python
 import xlsxops as X
 
