@@ -6,12 +6,13 @@ import functools
 import inspect
 import json
 import os
-import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
 import jsonschema
 from docx import Document
+
+from ._files import replacing
 
 SCHEMAS: dict[str, dict] = {}
 OPERATIONS: dict[str, Callable[..., dict]] = {}
@@ -89,6 +90,12 @@ def operation(schema: dict) -> Callable[[Callable[..., None]], Callable[..., dic
                 details = dict(ctx.details)
                 details["error"] = str(exc)
                 return _jsonable(report(False, False, ctx.warnings, details))
+            except PermissionError as exc:
+                details = dict(ctx.details)
+                hint = " (is it open in Word?)" if os.name == "nt" else ""
+                details["error"] = f"{exc}{hint}"
+                details["error_type"] = "permission_denied"
+                return _jsonable(report(False, False, ctx.warnings, details))
             except Exception as exc:  # never raise to the agent
                 details = dict(ctx.details)
                 details["error"] = f"{type(exc).__name__}: {exc}"
@@ -122,17 +129,8 @@ def save(ctx: Ctx, doc, path: str, out: str | None) -> None:
     target = Path(out) if out else Path(path)
     if not target.parent.exists():
         raise OpError(f"output folder does not exist: {target.parent}")
-    fd, tmp = tempfile.mkstemp(prefix=".docxops-", suffix=".docx", dir=str(target.parent))
-    os.close(fd)
-    try:
+    with replacing(target) as tmp:
         doc.save(tmp)
-        try:
-            os.replace(tmp, target)
-        except PermissionError:
-            raise OpError(f"cannot write {target} (is it open in Word?)") from None
-    finally:
-        if os.path.exists(tmp):
-            os.remove(tmp)
     ctx.details["saved_to"] = str(target)
 
 

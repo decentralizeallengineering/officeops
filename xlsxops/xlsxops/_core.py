@@ -29,6 +29,7 @@ from openpyxl.utils.exceptions import InvalidFileException
 from openpyxl.worksheet.worksheet import Worksheet
 
 from . import formula as fx
+from ._files import replacing
 
 SCHEMAS: dict[str, dict] = {}
 OPERATIONS: dict[str, callable] = {}
@@ -119,8 +120,8 @@ def operation(name: str, schema: dict):
             except FileNotFoundError as e:
                 return _fail(f"file not found: {e.filename or e}", "file_not_found")
             except PermissionError as e:
-                return _fail(f"permission denied (is the file open in Excel?): "
-                             f"{e.filename or e}", "permission_denied")
+                hint = " (is the file open in Excel?)" if os.name == "nt" else ""
+                return _fail(f"{e}{hint}", "permission_denied")
             except (zipfile.BadZipFile, InvalidFileException) as e:
                 return _fail(f"not a valid .xlsx workbook: {e}", "invalid_file")
             except Exception as e:  # never let a tool call crash the agent loop
@@ -336,16 +337,13 @@ class Book:
                     kept += 1
         fd, tmp1 = tempfile.mkstemp(suffix=dest.suffix, prefix=".xlsxops-", dir=dest.parent)
         os.close(fd)
-        fd, tmp2 = tempfile.mkstemp(suffix=dest.suffix, prefix=".xlsxops-", dir=dest.parent)
-        os.close(fd)
         try:
             self.wb.save(tmp1)
-            _inject_cached_values(tmp1, tmp2, values)
-            os.replace(tmp2, dest)
+            with replacing(dest) as tmp2:
+                _inject_cached_values(tmp1, tmp2, values)
         finally:
-            for t in (tmp1, tmp2):
-                with contextlib.suppress(OSError):
-                    os.remove(t)
+            with contextlib.suppress(OSError):
+                os.remove(tmp1)
         summary = {k: report[k] for k in ("formulas", "evaluated", "error_count",
                                           "circular_count", "unsupported_count")}
         summary["kept_previous_cached_value"] = kept

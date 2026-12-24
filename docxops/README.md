@@ -57,7 +57,8 @@ tools = docxops.tool_definitions()                     # [{name, description, in
 
 Operations that change the file write it back to `path`. Pass `out` to write a new file
 instead. Saves are atomic: the file is written to a temp file, which then replaces the
-target.
+target. A save keeps the file's mode, owner and symbolic link. It refuses a write-protected
+file, and one whose owner it may not keep, with `permission_denied`.
 
 ## Operations
 

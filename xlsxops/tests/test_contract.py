@@ -103,7 +103,7 @@ def test_no_forbidden_imports():
     banned = {"subprocess", "socket", "urllib", "http", "requests", "ctypes", "win32com"}
     stdlib = {"__future__", "contextlib", "csv", "datetime", "functools", "inspect", "io", "json",
               "math", "os", "re", "statistics", "sys", "tempfile", "threading", "time", "warnings", "zipfile",
-              "copy", "dataclasses", "decimal", "pathlib", "xml"}
+              "copy", "dataclasses", "decimal", "pathlib", "xml", "errno", "shutil", "uuid"}
     for f in (Path(X.__file__).parent).glob("*.py"):
         tree = ast.parse(f.read_text(encoding="utf-8"))
         for node in ast.walk(tree):

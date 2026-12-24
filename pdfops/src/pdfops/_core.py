@@ -7,15 +7,15 @@ import inspect
 import io
 import json
 import logging
-import os
 import re
-import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
 import jsonschema
 import pypdf
 from pypdf.errors import DependencyError, FileNotDecryptedError, PdfReadError
+
+from ._files import replacing
 
 SCHEMAS: dict[str, dict] = {}
 OPERATIONS: dict[str, Callable[..., dict]] = {}
@@ -129,6 +129,9 @@ def operation(schema: dict) -> Callable[[Callable[..., None]], Callable[..., dic
             except MemoryError:
                 ok = False
                 res.details = {"error": "out of memory", "error_type": "resource"}
+            except PermissionError as exc:
+                ok = False
+                res.details = {"error": str(exc), "error_type": "permission_denied"}
             except Exception as exc:  # never raise to the agent
                 ok = False
                 res.details = {"error": f"{type(exc).__name__}: {exc}", "error_type": "internal_error"}
@@ -255,17 +258,8 @@ def _check_target(out: Path, overwrite: bool, inputs: list[str] = ()) -> None:
 
 
 def atomic_write(out: Path, data: bytes) -> None:
-    fd, tmp = tempfile.mkstemp(prefix=".pdfops-", suffix=out.suffix, dir=str(out.parent))
-    try:
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(data)
-        os.replace(tmp, out)
-    except BaseException:
-        try:
-            os.unlink(tmp)
-        except OSError:
-            pass
-        raise
+    with replacing(out) as tmp:
+        Path(tmp).write_bytes(data)
 
 
 def write_pdf(writer: pypdf.PdfWriter, out: Path) -> int:

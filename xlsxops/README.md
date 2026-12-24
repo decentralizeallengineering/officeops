@@ -119,6 +119,8 @@ side-parts and custom XML are dropped with a warning only.
 
 Saves are atomic: the file is written to a temp file next to the target and swapped in. A failure,
 or a target file locked by Excel, leaves the original untouched and is reported as an error.
+A save keeps the file's mode, owner and symbolic link. It refuses a write-protected file, and one whose
+owner it may not keep, with `permission_denied`.
 
 Deliberate limits:
 - Columns are added after the table, never inserted inside it. Inserting would require rewriting
